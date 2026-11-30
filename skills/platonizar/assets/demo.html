@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo · platonizar</title>
+<meta name="theme-color" content="#05080c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Demo · platonizar"><meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,"><link rel="apple-touch-icon" href="data:,">
+<style>
+:root { --fundo: #eef0ee; --ink: #15181b; --ink2: #3f464c; --ink3: #5f676d; --rule: #c9cecc; --accent: #8a5200;
+  --vidro: rgba(248,247,243,.95); --sombra: 0 6px 26px rgba(20,24,28,.14); --mono: ui-monospace, Menlo, monospace; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; }
+body { background: var(--fundo); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+main { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink2); }
+#lado { position: fixed; top: 16px; left: 16px; width: 280px; max-height: 50vh; overflow: auto; padding: 12px; background: var(--vidro); border-radius: 12px; }
+#lado button { display: block; width: 100%; min-height: 44px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); }
+@media (max-width: 720px) { #lado { top: auto; bottom: 0; left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; max-height: 40vh; } }
+</style>
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<main><h1>mapa</h1></main>
+<aside id="lado" aria-label="Camadas"><h2>Camadas</h2>
+  <button type="button" aria-pressed="true">Poços</button><button type="button" aria-pressed="false">Dutos</button><button type="button" aria-pressed="false">Refinarias</button>
+  <button type="button" aria-pressed="false">Plataformas</button><button type="button" aria-pressed="false">Postos</button><button type="button" aria-pressed="false">Leilões</button>
+  <button type="button" aria-pressed="false">Royalties</button><button type="button" aria-pressed="false">Aves</button><button type="button" aria-pressed="false">Campos</button>
+</aside>
+<div id="canto">
+  <button type="button" id="btTour" aria-label="Tour de 2 minutos"><span>▶ Tour</span></button>
+  <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas">Sobre</button>
+  <button type="button" id="btSom" class="mudo" aria-label="Som do mapa (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <div id="linguas" role="group" aria-label="Idioma"><button type="button" lang="pt-BR" aria-pressed="true">PT</button><button type="button" lang="en" aria-pressed="false">EN</button></div>
+</div>
+<section id="notas" aria-label="Sobre" hidden></section>
+</body>
+</html>

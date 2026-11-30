@@ -1,0 +1,6 @@
+{
+  "name": "skill-platonizar",
+  "private": true,
+  "scripts": { "test": "bun test skills/platonizar/assets", "preparar": "bunx playwright install chromium webkit" },
+  "devDependencies": { "playwright": "1.62.0", "@axe-core/playwright": "4.11.0" }
+}
