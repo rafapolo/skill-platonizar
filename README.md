@@ -8,12 +8,13 @@ Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o film
 
 ## O que fixa
 
-- **Canto**: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem, em cima à direita.
 - **Celular**: alvos de 44 px, gaveta de baixo, zoom de pinça liberado, `viewport-fit=cover` e áreas seguras.
 - **Barra de rolagem** fina nas cores do tema, que também funciona no Chrome.
 - **Build** minificado com hash no nome, vendor servido pelo site, service worker por commit e deploy no GitHub Pages.
 - **Testes** em chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA).
 - **Lighthouse** pelo chrome-devtools MCP, medido antes e depois.
+
+Ver [todas](https://github.com/rafapolo/skill-platonizar/blob/main/skills/platonizar/SKILL.md#decis%C3%B5es-fixas).
 
 ## Instalar
 
