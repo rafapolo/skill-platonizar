@@ -1,6 +1,6 @@
 ---
 name: platonizar
-description: Leva um site de dados (mapa MapLibre, cena three.js, grafo, mural) ao padrão das plataformas do rodado — canto ▶ Tour · Sobre · ♪ · PT|EN, gaveta e alvos de 44 px no celular, barra de rolagem fina que funciona no Chrome, build minificado com hash, service worker por commit, deploy no GitHub Pages, suíte em chromium e webkit com axe, e Lighthouse pelo DevTools medido antes e depois. Use quando o usuário pedir platonizar, "deixar como as outras plataformas", otimizar/adaptar ao celular, scrollbar/barra de rolagem, ordem dos botões, build/minify/deploy como no petroleo/electra/cantography, notas do Lighthouse/DevTools ou testes em vários navegadores.
+description: Leva um site de dados (mapa MapLibre, cena three.js, grafo, mural) ao padrão das plataformas do rodado — canto Sobre · PT|EN (o ▶ Tour e o ♪ são da webdoc), gaveta e alvos de 44 px no celular, barra de rolagem fina que funciona no Chrome, build minificado com hash, service worker por commit, deploy no GitHub Pages, suíte em chromium e webkit com axe, e Lighthouse pelo DevTools medido antes e depois. Use quando o usuário pedir platonizar, "deixar como as outras plataformas", otimizar/adaptar ao celular, scrollbar/barra de rolagem, ordem dos botões, build/minify/deploy como no petroleo/electra/cantography, notas do Lighthouse/DevTools ou testes em vários navegadores.
 ---
 
 # platonizar
@@ -11,7 +11,7 @@ O que petroleo, electra, cantography, geoglifos, basel, rios-do-brasil, chao, br
 
 | tema | regra |
 |---|---|
-| canto | em cima à direita, nesta ordem: **▶ Tour** (destaque) · **Sobre** · **♪** (só ícone, tecla M) · **PT\|EN**. Pílulas de 30 px no desktop e 44 px no celular. Sem webdoc, só Sobre e idiomas. Durante o tour, `body.em-tour` esconde tudo |
+| canto | em cima à direita: **Sobre** · **PT\|EN**, pílulas de 30 px no desktop e 44 px no celular. Com tour, o ▶ Tour e o ♪ entram pela **webdoc**, que fixa a ordem ▶ Tour · Sobre · ♪ · PT\|EN e esconde o canto durante o filme |
 | alvos de toque | ≥ 44 × 44 px abaixo de 720 px, conferido no teste. Borda de grupo por `box-shadow: inset`, nunca `border` (come 2 px) |
 | zoom de pinça | **sempre liberado** (WCAG 1.4.4). Nunca `user-scalable=no` nem `maximum-scale` < 5. Gestos do mapa pelo `touch-action` do canvas; campos com 16 px para o iOS não dar zoom ao focar |
 | viewport | `width=device-width, initial-scale=1, viewport-fit=cover`; `env(safe-area-inset-*)`, `100dvh` e `--vvh` (do `visualViewport`) |
@@ -30,7 +30,7 @@ O que petroleo, electra, cantography, geoglifos, basel, rios-do-brasil, chao, br
 | resistência | o site abre sem `DecompressionStream` (o gzip cai no fflate); sem WebGL avisa na tela, sem erro solto; WebGL perdido mostra aviso e botão de recarregar. Molde: `tocador/tests/compat.spec.js` e `3d.spec.js` |
 | service worker testado | com o worker ligado de verdade: ele assume a página, uma página velha no cache não vence a da rede, e sem rede a página volta do cache e abre. Molde: `tocador/tests/sw.spec.js` |
 | DevTools | Lighthouse e trace pelo chrome-devtools MCP, medidos **antes e depois**, celular com Slow 4G; números no README (`references/devtools.md`) |
-| publicação | og:image 1200 × 630, `twitter:card` grande, `theme-color` claro e escuro, apple-touch-icon, `?lang=en`, README com seção "Desempenho" e captura do celular |
+| publicação | og:image 1200 × 630, `twitter:card` grande, `theme-color` claro e escuro, apple-touch-icon, README com seção "Desempenho" e captura do celular |
 
 ## Passos
 

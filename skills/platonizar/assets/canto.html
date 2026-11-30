@@ -1,10 +1,9 @@
-<!-- Gabarito do canto de cima (molde: electra = petroleo). Ordem fixa: ▶ Tour · Sobre · ♪ · PT|EN.
-     O Tour nasce escondido e o webdoc o mostra quando o roteiro passa; o ♪ idem (som ambiente do mapa).
-     data-t / data-ta: chaves do i18n (texto / aria-label). Sem webdoc, apagar #btTour e #btSom. -->
+<!-- Gabarito do canto de cima (molde: electra = petroleo): Sobre · PT|EN, em cima à direita.
+     Com tour, a webdoc põe o ▶ Tour antes do Sobre e o ♪ depois dele (ordem ▶ Tour · Sobre · ♪ · PT|EN):
+     ver skill-webdoc, assets/canto.html e canto.css.
+     data-t / data-ta: chaves do i18n (texto / aria-label). -->
 <div id="canto">
-  <button type="button" id="btTour" hidden data-ta="tour_rot" aria-label="Tour de 2 minutos"><span data-t="tour_bt">▶ Tour</span></button>
   <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas" data-t="sobre_bt">Sobre</button>
-  <button type="button" id="btSom" class="mudo" data-ta="som_bt" aria-label="Som do mapa (M)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR" aria-pressed="true">PT</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div>
 </div>
 <section id="notas" class="vidro" aria-label="Sobre" hidden>

@@ -81,13 +81,15 @@ for (const motor of Object.keys(MOTORES)) for (const tela of Object.keys(TELAS))
     expect(erros).toEqual([]);
   }), 60000);
 
-  test("o canto tem ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem e na mesma linha", () => abre(motor, tela, async (pg) => {
+  test("o canto: Sobre · PT|EN em cima à direita, na mesma linha", () => abre(motor, tela, async (pg) => {
+    // o ▶ Tour e o ♪, quando há tour, entram pela webdoc, e a ordem completa é conferida na suíte dela
     const canto = await pg.evaluate(`[...document.querySelectorAll('#canto > *')].filter((e) => e.getBoundingClientRect().width)
-      .map((e) => ({ id: e.id, x: e.getBoundingClientRect().left, y: Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2) }))`) as { id: string; x: number; y: number }[];
-    const ordem = ["btTour", "btNotas", "btSom", "linguas"];
-    const vistos = canto.map((c) => c.id).filter((id) => ordem.includes(id));
-    expect(vistos).toEqual(ordem.filter((id) => vistos.includes(id)));
-    expect(vistos).toContain("btNotas");
+      .map((e) => { const r = e.getBoundingClientRect(); return { id: e.id, x: r.left, dir: innerWidth - r.right, topo: r.top, y: Math.round(r.top + r.height / 2) }; })`) as { id: string; x: number; dir: number; topo: number; y: number }[];
+    const ids = canto.map((c) => c.id);
+    expect(ids).toContain("btNotas");
+    if (ids.includes("linguas")) expect(ids.indexOf("btNotas")).toBeLessThan(ids.indexOf("linguas"));
+    expect(Math.min(...canto.map((c) => c.dir))).toBeLessThanOrEqual(24);    // encostado à direita
+    expect(Math.max(...canto.map((c) => c.topo))).toBeLessThanOrEqual(80);   // em cima
     expect(canto.map((c) => c.x)).toEqual([...canto.map((c) => c.x)].sort((a, b) => a - b));
     expect(Math.max(...canto.map((c) => c.y)) - Math.min(...canto.map((c) => c.y))).toBeLessThanOrEqual(1);   // mesmo eixo
   }), 60000);

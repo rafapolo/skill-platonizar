@@ -1,28 +1,22 @@
 /* Gabarito da moldura comum (molde: electra e petroleo; celular do cantography). Copiar para o projeto e ligar
    depois do CSS do site. Usa as variáveis do tema do site:
      --fundo --ink --ink2 --ink3 --rule --accent --vidro --sombra --mono
-   Marcação do canto em canto.html. Nada aqui pinta o mapa: só canto, rolagem, alvos de toque e o modo filme. */
+   Marcação do canto em canto.html. Nada aqui pinta o mapa: só canto, rolagem e alvos de toque.
+   O ▶ Tour, o ♪ e o modo filme são da webdoc (canto.css dela). */
 
-/* ── canto de cima: ▶ Tour · Sobre · ♪ · PT|EN, sempre nessa ordem ── */
+/* ── canto de cima: Sobre · PT|EN (com tour: ▶ Tour · Sobre · ♪ · PT|EN, pela webdoc) ── */
 #canto { --ctl: 30px; position: fixed; z-index: 8; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
   display: flex; gap: 6px; align-items: center; }
 #canto > * { height: var(--ctl); box-sizing: border-box; border-radius: 999px; box-shadow: var(--sombra);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #canto button { font: 600 11px/1 var(--mono); cursor: pointer; }
-#btTour { border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); padding: 0 12px; }
 #btNotas { border: 1px solid var(--rule); background: var(--vidro); color: var(--ink2); padding: 0 12px; }
-#btSom { width: var(--ctl); padding: 0; display: grid; place-items: center; border: 1px solid var(--accent); background: var(--vidro); color: var(--accent); }
-#btSom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#btSom .corta, #btSom.mudo .onda { display: none; }
-#btSom.mudo .corta { display: inline; }
-#btSom.mudo { border-color: var(--rule); color: var(--ink3); }
 /* borda por sombra interna: uma borda de verdade come 2 px da altura dos botões de dentro (42 em vez de 44) */
 #linguas { display: flex; overflow: hidden; background: var(--vidro); box-shadow: inset 0 0 0 1px var(--rule), var(--sombra); }
 #linguas button { border: 0; background: none; padding: 0 10px; height: 100%; color: var(--ink3); }
 #linguas button[aria-pressed="true"] { background: var(--ink); color: var(--fundo); }
 #canto button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) {   /* hover só onde há ponteiro: no toque o realce ficava preso depois do toque */
-  #btTour:hover { background: var(--accent); color: var(--fundo); }
   #btNotas:hover, #btNotas[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); }
 }
 
@@ -49,12 +43,9 @@
 @media (max-width: 720px) {
   #canto { --ctl: 44px; gap: 4px; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); }
   #canto button { font-size: 12px; }
-  #btTour, #btNotas { padding: 0 12px; }
+  #btTour, #btNotas { padding: 0 12px; }   /* #btTour: o da webdoc, quando houver */
   #linguas button { min-width: 44px; padding: 0 8px; }
   input, select, textarea { font-size: 16px; }
   .maplibregl-ctrl-attrib-button, .maplibregl-ctrl-group button { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
-
-/* ── filme puro: durante o tour (webdoc) só o mapa e a moldura ── */
-body.em-tour #canto, body.em-tour #notas, body.em-tour .maplibregl-ctrl-bottom-right { display: none !important; }

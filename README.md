@@ -8,7 +8,7 @@ Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o film
 
 ## A forma
 
-- **Canto**: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem, em cima à direita.
+- **Canto**: Sobre · PT|EN em cima à direita; o ▶ Tour e o ♪ vêm da webdoc.
 - **Alvos de toque**: 44 × 44 px no celular, borda por `box-shadow: inset`.
 - **Zoom de pinça**: sempre liberado, campos com 16 px para o iOS não dar zoom.
 - **Viewport**: `viewport-fit=cover`, áreas seguras, `100dvh` e `--vvh`.
@@ -25,7 +25,7 @@ Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o film
 - **Testes**: chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA) em cada estado.
 - **Resistência**: abre sem `DecompressionStream`, avisa sem WebGL e quando ele se perde, e o service worker é testado ligado e sem rede.
 - **DevTools**: Lighthouse e trace pelo chrome-devtools MCP, antes e depois.
-- **Publicação**: og:image, `theme-color`, apple-touch-icon, `?lang=en` e seção "Desempenho".
+- **Publicação**: og:image, `theme-color`, apple-touch-icon e seção "Desempenho".
 
 ## Instalar
 
@@ -42,7 +42,7 @@ skills/platonizar/
 ├── SKILL.md                decisões fixas, passos e lições
 ├── assets/                 o que se copia para o site
 │   ├── canto.html          marcação do canto e do <head>
-│   ├── plataforma.css      canto, barra de rolagem, alvos do celular, modo filme
+│   ├── plataforma.css      canto, barra de rolagem, alvos do celular
 │   ├── build.js            build para o Pages (bloco SITE no topo)
 │   ├── sw.js               service worker por commit
 │   ├── pages.yml           workflow de deploy
