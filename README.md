@@ -6,7 +6,7 @@ Skill para agentes de código (Claude Code e compatíveis com `SKILL.md`) que le
 
 Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o filme; a platonizar faz a plataforma em volta dele.
 
-## O que fixa
+## A forma
 
 - **Canto**: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem, em cima à direita.
 - **Alvos de toque**: 44 × 44 px no celular, borda por `box-shadow: inset`.
