@@ -21,10 +21,14 @@ O que petroleo, electra, cantography, geoglifos, basel, rios-do-brasil, chao, br
 | build | `scripts/build.js` do gabarito: terser (2 passadas), html-minifier-terser, lightningcss; CSS embutido; JS em `vendor.<hash>` + `app.<hash>`; `dist/` do zero; tamanhos em gzip no fim |
 | vendor | MapLibre, pmtiles, three.js servidos pelo próprio site, nunca de CDN. O que é pesado e opcional (3D) só baixa quando o visitante liga |
 | dados | hash do conteúdo no nome; cada camada baixa quando liga; PMTiles por Range; gzip com `DecompressionStream` e fflate de reserva |
+| dados compactos | o que passa de alguns MB vai em binário, não em JSON: `u32 tamanho · cabeçalho JSON · arrays tipados`, em gzip. Inteiros de mais de um byte com os **bytes em planos** (todos os baixos, depois os altos); magnitudes em u16 na escala log (`round(ln(1+v)·200)+1`, passo de 0,5%); coordenadas quantizadas; pontos na ordem de Morton com delta. Gzip pelo **zopfli** (~6% menor que `gzip -9`, o mesmo formato). Cada truque medido: no chao a diferença entre valores piorava o gzip e ficou de fora. Molde: `chao/pipeline/monta_pagina.py`, `cantography/scripts/build_timeline.py` e `zopfli_data.py` |
 | execução | `devicePixelRatio` limitado a 2; redesenhar só quando algo muda; parar na aba escondida; tela de recarregar se o WebGL perder o contexto; modo leve automático em aparelho fraco |
 | service worker | o do gabarito: cache `<nome>-<sha>`, página rede-primeiro (`no-cache`, `redirect: manual`), cache `dados` que atravessa deploys, Range/`.pmtiles`/outras origens passam direto |
 | deploy | `assets/pages.yml` **copiado** para `.github/workflows/deploy.yml` (não importado). Trocou versão de action aqui, leve aos sites |
 | testes | `assets/plataforma.test.ts` em **chromium e webkit**, desktop e celular, axe `wcag2a`/`wcag2aa`. Só os navegadores do Playwright: nunca `channel: "chrome"` |
+| axe por estado | o axe passa de novo em cada estado: Sobre aberto sempre, e o que o site tiver (gaveta, ficha, painel) em `ESTADOS`. Contraste e foco quebram fora da tela inicial |
+| resistência | o site abre sem `DecompressionStream` (o gzip cai no fflate); sem WebGL avisa na tela, sem erro solto; WebGL perdido mostra aviso e botão de recarregar. Molde: `tocador/tests/compat.spec.js` e `3d.spec.js` |
+| service worker testado | com o worker ligado de verdade: ele assume a página, uma página velha no cache não vence a da rede, e sem rede a página volta do cache e abre. Molde: `tocador/tests/sw.spec.js` |
 | DevTools | Lighthouse e trace pelo chrome-devtools MCP, medidos **antes e depois**, celular com Slow 4G; números no README (`references/devtools.md`) |
 | publicação | og:image 1200 × 630, `twitter:card` grande, `theme-color` claro e escuro, apple-touch-icon, `?lang=en`, README com seção "Desempenho" e captura do celular |
 
@@ -46,7 +50,7 @@ Copiar o canto de `assets/canto.html` e as regras de `assets/plataforma.css` par
 Copiar `assets/build.js` (bloco SITE no topo), `assets/sw.js` (trocar `meusite`) e `assets/pages.yml`. Site que já tem build: comparar com o gabarito e trazer o que falta, não reescrever.
 
 ### 4. Testar
-A suíte toda verde nos dois motores e nas duas telas, mais a do tour se houver (`webdoc`). Elemento que de propósito não segue a regra de 44 px vai dentro de `[data-alvo-livre]`, com o motivo num comentário. Capturas do celular com a gaveta fechada e aberta, olhadas uma a uma.
+A suíte toda verde nos dois motores e nas duas telas, mais a do tour se houver (`webdoc`). Os estados do site (gaveta aberta, ficha, painel) entram em `ESTADOS` para o axe passar neles também. Elemento que de propósito não segue a regra de 44 px vai dentro de `[data-alvo-livre]`, com o motivo num comentário. Capturas do celular com a gaveta fechada e aberta, olhadas uma a uma.
 
 ### 5. DevTools
 Seguir `references/devtools.md`: Lighthouse do celular e do desktop, trace da abertura, CLS pelo `PerformanceObserver`, emulação de rede lenta. Corrigir e medir de novo.

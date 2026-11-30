@@ -13,7 +13,7 @@ Medido em 2026-11-30 nos sites no ar (Playwright, 1280 × 800 e 390 × 844) e no
 | build | petroleo (vendor + app), cantography (deck.gl só com as classes usadas, MapLibre local), geoglifos (i18n embutido, CSS do vendor sem bloquear) | `*/scripts/build.js`, `geoglifos-amazonia/script/build.js` | — |
 | service worker | electra = petroleo; lições no cantography | `cantography/sw.js` (comentários) | geoglifos guarda ladrilhos de satélite de outra origem, com teto de 2000 |
 | deploy | petroleo | `petroleo/.github/workflows/deploy.yml` | chao (actions v4/v3), rios (checkout esparso, publica-roda), electra (testes.yml e aviso ao rodado à parte) |
-| dados compactos | chao, cantography | bytes em planos, Morton + delta, zopfli | — |
+| dados compactos | chao, cantography | `chao/pipeline/monta_pagina.py` (bytes em planos, escala log, +25% em JSON), `cantography/scripts/build_timeline.py` (grade u16, Morton + delta) e `zopfli_data.py` | — |
 | desempenho em execução | basel, cantography, brasiliana | `basel/README.md` (`?leve=1` automático no celular, ktx2), commits `perf:` do cantography | — |
 | testes multi-navegador | **tocador/atlas** | `tocador/playwright.config.js` (chromium + webkit, servidor por porta), `tests/a11y.spec.js` (axe por estado, inclusive o celular; A11Y3 zoom liberado), `tests/compat.spec.js` (tira `DecompressionStream`), `tests/sw.spec.js` (SW1–5), `tests/security.spec.js`, `tests/3d.spec.js` (sem WebGL) | a maioria só testa o tour, só no chromium |
 | DevTools / Lighthouse | tocador, geoglifos | `tocador/tasks/done/perf-audit-chrome-devtools-mcp.md`, `tocador/tasks/perf-traces/` | colmeia (nota bimodal sem causa achada, `handoff/README.md`) |

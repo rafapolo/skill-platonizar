@@ -18,10 +18,12 @@ Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o film
 - **Build**: terser, html-minifier-terser e lightningcss, com hash no nome.
 - **Vendor**: MapLibre, pmtiles e three.js servidos pelo site, nunca de CDN.
 - **Dados**: hash no nome, camada baixa quando liga, PMTiles por Range.
+- **Dados compactos**: binário com bytes em planos, escala log, Morton com delta e gzip pelo zopfli.
 - **Execução**: DPR até 2, redesenho só quando muda, pausa na aba escondida.
 - **Service worker**: cache por commit, página rede-primeiro, dados entre deploys.
 - **Deploy**: workflow copiado para o GitHub Pages.
-- **Testes**: chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA).
+- **Testes**: chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA) em cada estado.
+- **Resistência**: abre sem `DecompressionStream`, avisa sem WebGL e quando ele se perde, e o service worker é testado ligado e sem rede.
 - **DevTools**: Lighthouse e trace pelo chrome-devtools MCP, antes e depois.
 - **Publicação**: og:image, `theme-color`, apple-touch-icon, `?lang=en` e seção "Desempenho".
 
@@ -62,7 +64,7 @@ bun run preparar     # chromium e webkit do Playwright
 bun run test         # a suíte contra a demo
 ```
 
-Para testar um site: `SITE_URL=http://localhost:PORTA/ PRONTO='window.__estado' bun test caminho/plataforma.test.ts`.
+Para testar um site: `SITE_URL=http://localhost:PORTA/ PRONTO='window.__estado' bun test caminho/plataforma.test.ts`. Os estados em que o axe passa de novo, além do Sobre aberto, vão em `ESTADOS='{"gaveta aberta":"document.querySelector(\".puxador\").click()"}'`.
 
 ## Primeiro site
 

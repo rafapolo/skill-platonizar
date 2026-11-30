@@ -1,10 +1,11 @@
 /* Gabarito da suíte da plataforma (molde: tocador/atlas, rios-do-brasil, electra). Copiar para tests/ do projeto.
      SITE_URL=http://localhost:PORTA/ bun test tests/plataforma.test.ts
    Sem SITE_URL, testa a demo da skill. PRONTO: expressão JS que fica verdadeira quando o site terminou de abrir
-   (ex.: "window.__estado"). Roda em chromium E webkit (Safari é onde o celular quebra primeiro), desktop e celular.
+   (ex.: "window.__estado"). ESTADOS: JSON { nome: código JS } dos estados em que o axe também passa, além do
+   "Sobre aberto", que todo site tem (ex.: '{"gaveta aberta":"document.querySelector(\".puxador\").click()"}'). Roda em chromium E webkit (Safari é onde o celular quebra primeiro), desktop e celular.
    Só os navegadores do Playwright: nunca channel:"chrome". Preparar: bunx playwright install chromium webkit */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { chromium, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { chromium, webkit, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { join } from "node:path";
 
@@ -30,18 +31,37 @@ beforeAll(async () => {
 });
 afterAll(async () => { try { await Promise.all(Object.values(navs).map((b) => b.close())); } finally { servidor?.stop(true); } });
 
-async function abre(motor: string, tela: string, f: (pg: Page, erros: string[]) => Promise<void>) {
-  const c = await navs[motor].newContext({ ...TELAS[tela], serviceWorkers: "block" });
+type Abertura = { erros: string[]; falhas: string[]; contexto: BrowserContext };
+type Opcoes = { sw?: boolean; init?: string; pronto?: boolean };
+async function abre(motor: string, tela: string, f: (pg: Page, a: Abertura) => Promise<void>, o: Opcoes = {}) {
+  const contexto = await navs[motor].newContext({ ...TELAS[tela], serviceWorkers: o.sw ? "allow" : "block" });
   try {
-    const pg = await c.newPage(), erros: string[] = [];
-    pg.on("pageerror", (e) => erros.push(e.message));
+    if (o.init) await contexto.addInitScript(o.init);
+    const pg = await contexto.newPage(), erros: string[] = [], falhas: string[] = [];
+    pg.on("pageerror", (e) => { erros.push(e.message); falhas.push(e.message); });
     pg.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
     await pg.goto(base, { waitUntil: "domcontentloaded" });
-    await pg.waitForFunction(PRONTO, null, { timeout: 30000 });
+    if (o.pronto === false) await pg.waitForLoadState("load"); else await pg.waitForFunction(PRONTO, null, { timeout: 30000 });
     await pg.waitForTimeout(800);
-    await f(pg, erros);
-  } finally { await c.close(); }
+    await f(pg, { erros, falhas, contexto });
+  } finally { await contexto.close(); }
 }
+
+// estados em que o axe passa de novo (molde: tocador/tests/a11y.spec.js, um teste por estado, inclusive o celular)
+const ESTADOS: Record<string, string> = { "Sobre aberto": "document.querySelector('#btNotas')?.click()", ...JSON.parse(process.env.ESTADOS ?? "{}") };
+const axe = async (pg: Page) => (await new AxeBuilder({ page: pg }).withTags(["wcag2a", "wcag2aa"]).analyze())
+  .violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`);
+
+// navegador sem DecompressionStream (iOS < 16.4, Firefox < 113): o gzip tem de cair no fflate (molde: tocador/tests/compat.spec.js)
+const SEM_DECOMPRESSION = "delete window.DecompressionStream; delete window.CompressionStream;";
+// navegador ou aparelho sem WebGL: conta os pedidos e devolve null (molde: tocador/tests/3d.spec.js)
+const SEM_WEBGL = `(() => { const o = HTMLCanvasElement.prototype.getContext; window.__pediuGL = 0;
+  HTMLCanvasElement.prototype.getContext = function (t, ...r) { if (/webgl/.test(t)) { window.__pediuGL++; return null; } return o.call(this, t, ...r); }; })()`;
+// guarda os contextos WebGL da página para o teste poder perdê-los
+const GUARDA_GL = `(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = [];
+  HTMLCanvasElement.prototype.getContext = function (t, ...r) { const c = o.call(this, t, ...r);
+    if (c && /webgl/.test(t) && !window.__gl.includes(c)) window.__gl.push(c); return c; }; })()`;
+const RECARREGAR = /recarreg|reload|tentar de novo|try again/i;
 
 // o que o dedo ou o ponteiro alcança: visível, dentro da tela e não coberto por outra coisa no centro
 const ALVOS = `(() => [...document.querySelectorAll('button, [role=button], summary, select, input:not([type=hidden]):not([type=range]), [role=tab]')]
@@ -55,7 +75,7 @@ const ALVOS = `(() => [...document.querySelectorAll('button, [role=button], summ
   }).filter(Boolean))()`;
 
 for (const motor of Object.keys(MOTORES)) for (const tela of Object.keys(TELAS)) describe(`${motor} · ${tela}`, () => {
-  test("abre sem erro no console e sem rolagem de lado", () => abre(motor, tela, async (pg, erros) => {
+  test("abre sem erro no console e sem rolagem de lado", () => abre(motor, tela, async (pg, { erros }) => {
     const lado = await pg.evaluate("document.documentElement.scrollWidth - innerWidth");
     expect(lado).toBeLessThanOrEqual(0);
     expect(erros).toEqual([]);
@@ -77,6 +97,28 @@ for (const motor of Object.keys(MOTORES)) for (const tela of Object.keys(TELAS))
     expect(pequenos.map((a) => `${a.nome} ${a.w}×${a.h}`)).toEqual([]);
   }), 60000);
 
+  if (tela === "desktop") {
+    test("abre sem DecompressionStream e sem erro (o gzip cai no fflate)", () => abre(motor, tela, async (pg, { erros }) => {
+      expect(await pg.evaluate("typeof DecompressionStream")).toBe("undefined");
+      expect(erros).toEqual([]);
+    }, { init: SEM_DECOMPRESSION }), 60000);
+
+    test("sem WebGL, avisa na tela em vez de quebrar", () => abre(motor, tela, async (pg, { falhas }) => {
+      await pg.waitForTimeout(1500);
+      expect(falhas).toEqual([]);
+      if (await pg.evaluate("window.__pediuGL")) expect(await pg.evaluate("document.body.innerText")).toMatch(/WebGL/);
+    }, { init: SEM_WEBGL, pronto: false }), 60000);
+
+    test("WebGL perdido (memória do aparelho): aviso e botão de recarregar", () => abre(motor, tela, async (pg, { falhas }) => {
+      const perdidos = await pg.evaluate(`window.__gl.map((g) => g.getExtension('WEBGL_lose_context')).filter(Boolean).map((x) => x.loseContext()).length`);
+      if (!perdidos) return;   // o site não usa WebGL
+      await pg.waitForTimeout(800);
+      expect(falhas).toEqual([]);
+      expect(await pg.evaluate("document.body.innerText")).toMatch(/WebGL/);
+      expect(await pg.getByRole("button", { name: RECARREGAR }).or(pg.getByRole("link", { name: RECARREGAR })).first().isVisible()).toBe(true);
+    }, { init: GUARDA_GL }), 60000);
+  }
+
   if (motor === "chromium") {
     test("barras de rolagem pelo ::-webkit-scrollbar (scrollbar-color/width só no Firefox)", () => abre(motor, tela, async (pg) => {
       // o Chrome ignora o pseudo-elemento quando scrollbar-color ou scrollbar-width estão no elemento
@@ -89,10 +131,51 @@ for (const motor of Object.keys(MOTORES)) for (const tela of Object.keys(TELAS))
     }), 60000);
 
     test("acessibilidade: nada do WCAG 2 A e AA no axe", () => abre(motor, tela, async (pg) => {
-      const r = await new AxeBuilder({ page: pg }).withTags(["wcag2a", "wcag2aa"]).analyze();
-      expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+      expect(await axe(pg)).toEqual([]);
+    }), 60000);
+
+    for (const [nome, js] of Object.entries(ESTADOS)) test(`acessibilidade com ${nome}`, () => abre(motor, tela, async (pg, { falhas }) => {
+      await pg.evaluate(js);
+      await pg.waitForTimeout(500);
+      expect(falhas).toEqual([]);
+      expect(await axe(pg)).toEqual([]);
     }), 60000);
   }
+});
+
+// service worker ligado de verdade: o resto da suíte o bloqueia (molde: tocador/tests/sw.spec.js)
+const COM_WORKER = `(async () => { if (!('serviceWorker' in navigator)) return false;
+  const espera = (p) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(null), 8000))]);
+  if (!(await espera(navigator.serviceWorker.ready))) return false;
+  if (!navigator.serviceWorker.controller) await espera(new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })));
+  return !!navigator.serviceWorker.controller; })()`;
+const ABRE_SW = { sw: true };
+
+describe("service worker", () => {
+  test("registra um worker que assume a página", () => abre("chromium", "desktop", async (pg) => {
+    expect(await pg.evaluate(COM_WORKER)).toBe(true);
+  }, ABRE_SW), 60000);
+
+  test("uma página guardada no cache não vence a da rede (o deploy aparece na hora)", () => abre("chromium", "desktop", async (pg) => {
+    expect(await pg.evaluate(COM_WORKER)).toBe(true);
+    const titulo = await pg.title();
+    await pg.evaluate(`(async () => { const ns = await caches.keys();
+      for (const n of ns.length ? ns : ['velho']) await (await caches.open(n)).put(location.href, new Response('<title>pagina velha</title>', { headers: { 'Content-Type': 'text/html' } })); })()`);
+    await pg.reload({ waitUntil: "domcontentloaded" });
+    expect(await pg.title()).toBe(titulo);
+  }, ABRE_SW), 60000);
+
+  test("sem rede, a página volta do cache", () => abre("chromium", "desktop", async (pg, { contexto }) => {
+    expect(await pg.evaluate(COM_WORKER)).toBe(true);
+    const titulo = await pg.title();
+    await pg.reload({ waitUntil: "load" });            // agora pelo worker, que guarda a página e o que ela pede
+    await pg.waitForFunction(PRONTO, null, { timeout: 30000 });
+    await contexto.setOffline(true);
+    // só a casca: mapa base e ladrilhos de outra origem passam direto pelo worker e, sem rede, não chegam
+    await pg.reload({ waitUntil: "domcontentloaded" });
+    expect(await pg.title()).toBe(titulo);
+    expect(await pg.locator("#canto").count()).toBe(1);
+  }, ABRE_SW), 60000);
 });
 
 describe("cabeça da página", () => {

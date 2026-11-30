@@ -15,7 +15,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; }
 body { background: var(--fundo); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
-main { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink2); }
+main { position: fixed; inset: 0; display: grid; place-items: center; align-content: center; gap: 12px; color: var(--ink2); text-align: center; padding: 16px; }
+#tela { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+main button, #notas button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--ink); color: var(--fundo); font: inherit; }
+#notas { position: fixed; top: 64px; right: 16px; width: min(360px, calc(100vw - 32px)); padding: 16px; background: var(--vidro); border-radius: 12px; box-shadow: var(--sombra); }
 #lado { position: fixed; top: 16px; left: 16px; width: 280px; max-height: 50vh; overflow: auto; padding: 12px; background: var(--vidro); border-radius: 12px; }
 #lado button { display: block; width: 100%; min-height: 44px; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); }
 @media (max-width: 720px) { #lado { top: auto; bottom: 0; left: 0; right: 0; width: auto; border-radius: 16px 16px 0 0; max-height: 40vh; } }
@@ -23,7 +26,7 @@ main { position: fixed; inset: 0; display: grid; place-items: center; color: var
 <link rel="stylesheet" href="plataforma.css">
 </head>
 <body>
-<main><h1>mapa</h1></main>
+<main><canvas id="tela" aria-hidden="true"></canvas><h1>mapa</h1></main>
 <aside id="lado" aria-label="Camadas"><h2>Camadas</h2>
   <button type="button" aria-pressed="true">Poços</button><button type="button" aria-pressed="false">Dutos</button><button type="button" aria-pressed="false">Refinarias</button>
   <button type="button" aria-pressed="false">Plataformas</button><button type="button" aria-pressed="false">Postos</button><button type="button" aria-pressed="false">Leilões</button>
@@ -35,6 +38,26 @@ main { position: fixed; inset: 0; display: grid; place-items: center; color: var
   <button type="button" id="btSom" class="mudo" aria-label="Som do mapa (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div id="linguas" role="group" aria-label="Idioma"><button type="button" lang="pt-BR" aria-pressed="true">PT</button><button type="button" lang="en" aria-pressed="false">EN</button></div>
 </div>
-<section id="notas" aria-label="Sobre" hidden></section>
+<section id="notas" aria-label="Sobre" hidden><h2>Sobre</h2><p>Página mínima em que a suíte da platonizar roda.</p><button type="button" id="fechaNotas">Fechar</button></section>
+<script>
+// o que a suíte espera de qualquer site: Sobre abre e fecha, WebGL que falta ou se perde vira aviso, worker registrado
+const notas = document.querySelector('#notas'), btNotas = document.querySelector('#btNotas');
+const sobre = (abre) => { notas.hidden = !abre; btNotas.setAttribute('aria-expanded', String(abre)); };
+btNotas.addEventListener('click', () => sobre(notas.hidden));
+document.querySelector('#fechaNotas').addEventListener('click', () => sobre(false));
+
+const main = document.querySelector('main'), tela = document.querySelector('#tela');
+const aviso = (texto, recarregar) => {
+  main.replaceChildren(Object.assign(document.createElement('p'), { textContent: texto }));
+  if (recarregar) main.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Recarregar', onclick: () => location.reload() }));
+};
+const gl = tela.getContext('webgl2') || tela.getContext('webgl');
+if (!gl) aviso('Este navegador não abriu o WebGL, que o mapa usa.');
+else {
+  gl.clearColor(0.933, 0.941, 0.933, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); aviso('O WebGL parou (falta de memória no aparelho). Recarregue para voltar ao mapa.', true); });
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>
