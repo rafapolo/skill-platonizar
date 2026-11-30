@@ -8,13 +8,22 @@ Irmã da [webdoc](https://github.com/rafapolo/skill-webdoc): a webdoc faz o film
 
 ## O que fixa
 
-- **Celular**: alvos de 44 px, gaveta de baixo, zoom de pinça liberado, `viewport-fit=cover` e áreas seguras.
-- **Barra de rolagem** fina nas cores do tema, que também funciona no Chrome.
-- **Build** minificado com hash no nome, vendor servido pelo site, service worker por commit e deploy no GitHub Pages.
-- **Testes** em chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA).
-- **Lighthouse** pelo chrome-devtools MCP, medido antes e depois.
-
-Ver [todas](https://github.com/rafapolo/skill-platonizar/blob/main/skills/platonizar/SKILL.md#decis%C3%B5es-fixas).
+- **Canto**: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem, em cima à direita.
+- **Alvos de toque**: 44 × 44 px no celular, borda por `box-shadow: inset`.
+- **Zoom de pinça**: sempre liberado, campos com 16 px para o iOS não dar zoom.
+- **Viewport**: `viewport-fit=cover`, áreas seguras, `100dvh` e `--vvh`.
+- **Celular**: gaveta de baixo com puxador de 44 px, um painel aberto por vez.
+- **Barra de rolagem**: pílula fina nas cores do tema, que também funciona no Chrome.
+- **Tema**: claro, escuro do sistema e escuro forçado; números com `tabular-nums`.
+- **Build**: terser, html-minifier-terser e lightningcss, com hash no nome.
+- **Vendor**: MapLibre, pmtiles e three.js servidos pelo site, nunca de CDN.
+- **Dados**: hash no nome, camada baixa quando liga, PMTiles por Range.
+- **Execução**: DPR até 2, redesenho só quando muda, pausa na aba escondida.
+- **Service worker**: cache por commit, página rede-primeiro, dados entre deploys.
+- **Deploy**: workflow copiado para o GitHub Pages.
+- **Testes**: chromium e webkit, desktop e celular, com axe (WCAG 2 A e AA).
+- **DevTools**: Lighthouse e trace pelo chrome-devtools MCP, antes e depois.
+- **Publicação**: og:image, `theme-color`, apple-touch-icon, `?lang=en` e seção "Desempenho".
 
 ## Instalar
 
